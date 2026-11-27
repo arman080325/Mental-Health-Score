@@ -8,14 +8,54 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css" />
-</head>S
+<script>
+  (function() {
+    const saved = localStorage.getItem("theme");
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    if (saved === "dark" || (!saved && prefersDark)) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  })();
+</script>
+</head>
 <body>
 
 <div class="noise-overlay" aria-hidden="true"></div>
 
 <header class="site-header">
   <div class="header-inner">
-    <span class="eyebrow">Student Wellness Analytics</span>
+    <div class="header-top-bar">
+      <div class="brand-eyebrow-wrap">
+        <span class="brand-badge" aria-hidden="true">Ψ</span>
+        <span class="eyebrow">Student Wellness Analytics</span>
+      </div>
+      <div class="header-actions">
+        <div class="quick-presets" aria-label="Demo Presets">
+          <span class="preset-label">Fill demo:</span>
+          <button type="button" class="preset-chip" id="preset-balanced" title="Load balanced student data">🌱 Balanced</button>
+          <button type="button" class="preset-chip" id="preset-stressed" title="Load high screen & stress data">⚠️ High Strain</button>
+        </div>
+        <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle color theme" title="Toggle dark/light theme">
+          <svg class="theme-icon sun-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="theme-icon moon-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span class="theme-toggle-text">Dark mode</span>
+        </button>
+      </div>
+    </div>
     <h1 class="title">Mental Health <em>Signal</em></h1>
     <p class="subtitle">A quick read on how habits, screen time, and stress are trending — modeled from your daily rhythm, not a diagnosis.</p>
   </div>
@@ -23,12 +63,17 @@
 
 <main class="layout">
 
-  <!-- FORM PANEL -->
+  <!-- FORM PANEL (PLACED ON TOP, FULL WIDTH) -->
   <section class="panel form-panel" aria-labelledby="form-heading">
     <form id="predict-form" novalidate>
 
       <fieldset class="group">
         <legend><span class="legend-index">01</span> Profile</legend>
+        <div class="field field-name-wrap">
+          <label for="name">Student Name</label>
+          <input type="text" id="name" name="name" required placeholder="e.g. Alex Morgan" autocomplete="name" />
+          <span class="error-msg" data-for="name"></span>
+        </div>
         <div class="grid grid-3">
           <div class="field">
             <label for="age">Age</label>
@@ -47,19 +92,32 @@
           </div>
           <div class="field">
             <label for="country">Country</label>
-            <input type="text" id="country" name="country" list="country-list" required placeholder="e.g. India" autocomplete="off" />
-            <datalist id="country-list">
-              <option value="India"></option>
-              <option value="USA"></option>
-              <option value="Canada"></option>
-              <option value="Australia"></option>
-              <option value="UK"></option>
-              <option value="Germany"></option>
-              <option value="Mexico"></option>
-              <option value="Turkey"></option>
-              <option value="France"></option>
-            </datalist>
-            <span class="hint">Not listed? Type it anyway.</span>
+            <select id="country" name="country" required>
+              <option value="" disabled selected hidden>Select</option>
+              <option value="India">India</option>
+              <option value="USA">USA</option>
+              <option value="Canada">Canada</option>
+              <option value="Australia">Australia</option>
+              <option value="UK">UK</option>
+              <option value="Germany">Germany</option>
+              <option value="France">France</option>
+              <option value="Mexico">Mexico</option>
+              <option value="Turkey">Turkey</option>
+              <option value="Brazil">Brazil</option>
+              <option value="China">China</option>
+              <option value="Italy">Italy</option>
+              <option value="Japan">Japan</option>
+              <option value="Netherlands">Netherlands</option>
+              <option value="New Zealand">New Zealand</option>
+              <option value="Nigeria">Nigeria</option>
+              <option value="Pakistan">Pakistan</option>
+              <option value="Singapore">Singapore</option>
+              <option value="South Africa">South Africa</option>
+              <option value="South Korea">South Korea</option>
+              <option value="Spain">Spain</option>
+              <option value="UAE">UAE</option>
+              <option value="Other">Other</option>
+            </select>
             <span class="error-msg" data-for="country"></span>
           </div>
         </div>
@@ -165,6 +223,60 @@
         </div>
       </fieldset>
 
+      <!-- OPTIONAL MOOD PULSE (PHQ-4) -->
+      <fieldset class="group screener-group">
+        <legend class="screener-toggle" id="phq4-toggle" role="button" tabindex="0">
+          <span class="legend-index">04</span>
+          <span>Optional Mood Screener (PHQ-4)</span>
+          <span class="badge-optional">Click to expand</span>
+        </legend>
+        <div class="screener-body" id="phq4-body" hidden>
+          <p class="screener-intro">Over the last 2 weeks, how often have you been bothered by the following problems?</p>
+          <div class="screener-grid">
+            <div class="field">
+              <label for="phq4_nervous">Feeling nervous, anxious or on edge</label>
+              <select id="phq4_nervous" name="phq4_nervous">
+                <option value="">Skip</option>
+                <option value="0">0 - Not at all</option>
+                <option value="1">1 - Several days</option>
+                <option value="2">2 - More than half the days</option>
+                <option value="3">3 - Nearly every day</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="phq4_worry">Not being able to stop worrying</label>
+              <select id="phq4_worry" name="phq4_worry">
+                <option value="">Skip</option>
+                <option value="0">0 - Not at all</option>
+                <option value="1">1 - Several days</option>
+                <option value="2">2 - More than half the days</option>
+                <option value="3">3 - Nearly every day</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="phq4_pleasure">Little interest or pleasure in things</label>
+              <select id="phq4_pleasure" name="phq4_pleasure">
+                <option value="">Skip</option>
+                <option value="0">0 - Not at all</option>
+                <option value="1">1 - Several days</option>
+                <option value="2">2 - More than half the days</option>
+                <option value="3">3 - Nearly every day</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="phq4_hopeless">Feeling down, depressed, or hopeless</label>
+              <select id="phq4_hopeless" name="phq4_hopeless">
+                <option value="">Skip</option>
+                <option value="0">0 - Not at all</option>
+                <option value="1">1 - Several days</option>
+                <option value="2">2 - More than half the days</option>
+                <option value="3">3 - Nearly every day</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
       <div class="form-footer">
         <button type="submit" class="submit-btn" id="submit-btn">
           <span class="btn-label">Read my signal</span>
@@ -174,60 +286,235 @@
     </form>
   </section>
 
-  <!-- RESULT PANEL -->
-  <aside class="panel result-panel" aria-live="polite">
-    <div class="result-inner" id="result-inner">
+  <!-- RESULTS SECTION (HORIZONTALLY PLACED UNDER THE PROFILE FORM) -->
+  <section class="results-section" id="results-section" aria-live="polite">
 
-      <div class="state state-idle" id="state-idle">
-        <svg class="gauge gauge-idle" viewBox="0 0 240 160" aria-hidden="true">
-          <path class="gauge-track" d="M 30 140 A 100 100 0 0 1 210 140" />
-          <g class="gauge-ticks"></g>
-        </svg>
-        <p class="idle-label">Your score will appear here</p>
-        <p class="idle-copy">Fill in the form and submit to generate a predicted mental health score from 0–10.</p>
+    <!-- STATE: IDLE (2 BALANCED HORIZONTAL PREVIEW CARDS) -->
+    <div class="state state-idle" id="state-idle">
+      <div class="result-cards-grid">
+        <div class="result-card idle-card">
+          <div class="card-header-bar">
+            <span class="card-eyebrow">Diagnostic Assessment</span>
+            <span class="status-indicator-pill">Awaiting Input</span>
+          </div>
+          <svg class="gauge gauge-idle" viewBox="0 0 240 160" aria-hidden="true">
+            <path class="gauge-track" d="M 30 140 A 100 100 0 0 1 210 140" />
+            <g class="gauge-ticks"></g>
+          </svg>
+          <h3 class="idle-label">Your score will appear here</h3>
+          <p class="idle-copy">Fill in your profile and daily habits above, then submit to generate a predicted mental health score from 0–10 alongside 4 core wellness pillars.</p>
+        </div>
+
+        <div class="result-card idle-card idle-card-secondary">
+          <div class="card-header-bar">
+            <span class="card-eyebrow">Habit Optimizer &amp; Trends</span>
+            <span class="status-indicator-pill">Interactive</span>
+          </div>
+          <div class="idle-icon-wrap" aria-hidden="true">
+            <span class="idle-feature-icon">⚡</span>
+          </div>
+          <h3 class="idle-label">Lifestyle "What-If" Simulation</h3>
+          <p class="idle-copy">Discover how incremental habit adjustments—such as +1 hour of restorative sleep or -1.5 hours screen time—directly improve your projected wellness score.</p>
+          <div class="idle-preview-features">
+            <span class="preview-tag">🌙 Sleep Restoration</span>
+            <span class="preview-tag">📱 Screen Balance</span>
+            <span class="preview-tag">🏃 Vitality Boost</span>
+            <span class="preview-tag">📄 PDF Export</span>
+          </div>
+        </div>
       </div>
+    </div>
 
-      <div class="state state-loading" id="state-loading" hidden>
+    <!-- STATE: LOADING -->
+    <div class="state state-loading" id="state-loading" hidden>
+      <div class="loading-card">
         <div class="pulse-ring"></div>
         <p class="loading-label">Reading the signal…</p>
-        <p class="loading-copy">Running your habits through the model.</p>
+        <p class="loading-copy">Running your habits through the diagnostic model and wellness pillars.</p>
       </div>
+    </div>
 
-      <div class="state state-result" id="state-result" hidden>
-        <svg class="gauge gauge-result" viewBox="0 0 240 160" aria-hidden="true">
-          <defs>
-            <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#D9534F"/>
-              <stop offset="45%" stop-color="#E3B341"/>
-              <stop offset="100%" stop-color="#4C9A78"/>
-            </linearGradient>
-          </defs>
-          <path class="gauge-track" d="M 30 140 A 100 100 0 0 1 210 140" />
-          <path class="gauge-fill" id="gauge-fill" d="M 30 140 A 100 100 0 0 1 210 140" />
-          <g class="gauge-ticks"></g>
-          <circle class="gauge-needle-hub" cx="120" cy="140" r="5" />
-        </svg>
-        <div class="score-readout">
-          <span class="score-number" id="score-number">0.0</span>
-          <span class="score-max">/10</span>
+    <!-- STATE: RESULT (2 HORIZONTAL CARDS SIDE-BY-SIDE UNDER PROFILE FORM) -->
+    <div class="state state-result" id="state-result" hidden>
+      <div class="result-cards-grid">
+
+        <!-- CARD 1: ASSESSMENT, GAUGE & PILLARS -->
+        <div class="result-card assessment-card">
+          <div class="card-header-bar">
+            <span class="card-eyebrow">Diagnostic Assessment</span>
+            <div class="student-name-readout" id="student-name-readout"></div>
+          </div>
+
+          <div class="gauge-score-cluster">
+            <svg class="gauge gauge-result" viewBox="0 0 240 160" aria-hidden="true">
+              <defs>
+                <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#D9534F"/>
+                  <stop offset="45%" stop-color="#E3B341"/>
+                  <stop offset="100%" stop-color="#4C9A78"/>
+                </linearGradient>
+              </defs>
+              <path class="gauge-track" d="M 30 140 A 100 100 0 0 1 210 140" />
+              <path class="gauge-fill" id="gauge-fill" d="M 30 140 A 100 100 0 0 1 210 140" />
+              <g class="gauge-ticks"></g>
+              <circle class="gauge-needle-hub" cx="120" cy="140" r="5" />
+            </svg>
+            <div class="score-readout">
+              <span class="score-number" id="score-number">0.0</span>
+              <span class="score-max">/10</span>
+            </div>
+            <p class="score-band" id="score-band">—</p>
+            <p class="score-context" id="score-context"></p>
+          </div>
+
+          <!-- DIAGNOSTIC PILLARS -->
+          <div class="pillars-container" id="pillars-container" hidden>
+            <div class="pillars-title">Diagnostic Wellness Pillars</div>
+            <div class="pillars-grid">
+              <div class="pillar-card">
+                <div class="pillar-label-row">
+                  <span class="pillar-name">🌙 Sleep Quality</span>
+                  <span class="pillar-score" id="pillar-sleep-score">--</span>
+                </div>
+                <div class="pillar-track"><div class="pillar-bar" id="pillar-sleep-bar"></div></div>
+              </div>
+              <div class="pillar-card">
+                <div class="pillar-label-row">
+                  <span class="pillar-name">📱 Digital Balance</span>
+                  <span class="pillar-score" id="pillar-digital-score">--</span>
+                </div>
+                <div class="pillar-track"><div class="pillar-bar" id="pillar-digital-bar"></div></div>
+              </div>
+              <div class="pillar-card">
+                <div class="pillar-label-row">
+                  <span class="pillar-name">🏃 Physical Vitality</span>
+                  <span class="pillar-score" id="pillar-physical-score">--</span>
+                </div>
+                <div class="pillar-track"><div class="pillar-bar" id="pillar-physical-bar"></div></div>
+              </div>
+              <div class="pillar-card">
+                <div class="pillar-label-row">
+                  <span class="pillar-name">📚 Cognitive Resilience</span>
+                  <span class="pillar-score" id="pillar-cognitive-score">--</span>
+                </div>
+                <div class="pillar-track"><div class="pillar-bar" id="pillar-cognitive-bar"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RISK & PROTECTIVE FLAGS -->
+          <div class="flags-container" id="flags-container" hidden>
+            <div class="flags-group" id="risks-group" hidden>
+              <span class="flags-heading text-coral">⚠️ Key Attention Areas:</span>
+              <div class="flags-chips" id="risks-chips"></div>
+            </div>
+            <div class="flags-group" id="strengths-group" hidden>
+              <span class="flags-heading text-pine">🌱 Protective Strengths:</span>
+              <div class="flags-chips" id="strengths-chips"></div>
+            </div>
+          </div>
+
+          <!-- ACTIONS -->
+          <div class="result-actions">
+            <button type="button" class="download-pdf-btn" id="download-pdf-btn">
+              <svg class="btn-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span class="download-label">Download Diagnostic PDF</span>
+              <span class="download-spinner" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="reset-btn" id="reset-btn">Run another read</button>
+          </div>
         </div>
-        <p class="score-band" id="score-band">—</p>
-        <p class="score-context" id="score-context"></p>
-        <button type="button" class="reset-btn" id="reset-btn">Run another read</button>
-      </div>
 
-      <div class="state state-error" id="state-error" hidden>
+        <!-- CARD 2: OPTIMIZER & TRENDS -->
+        <div class="result-card optimizer-card">
+          <div class="card-header-bar">
+            <span class="card-eyebrow">Habit Optimizer &amp; Trends</span>
+            <span class="sim-badge" id="sim-badge">+0.00 Boost</span>
+          </div>
+
+          <!-- WHAT-IF HABIT SIMULATOR -->
+          <div class="simulator-card" id="simulator-card" hidden>
+            <div class="sim-header">
+              <span class="sim-title">⚡ "What-If" Habit Optimizer</span>
+            </div>
+            <p class="sim-sub">Simulate lifestyle shifts to calculate their direct positive impact:</p>
+            <div class="sim-sliders">
+              <div class="sim-item">
+                <div class="sim-item-header">
+                  <span>Add Restorative Sleep</span>
+                  <span class="sim-val" id="sim-sleep-val">+0.0 hrs</span>
+                </div>
+                <input type="range" id="sim-sleep-range" min="0" max="3" step="0.5" value="0" />
+              </div>
+              <div class="sim-item">
+                <div class="sim-item-header">
+                  <span>Reduce Screen Usage</span>
+                  <span class="sim-val" id="sim-screen-val">-0.0 hrs</span>
+                </div>
+                <input type="range" id="sim-screen-range" min="0" max="3" step="0.5" value="0" />
+              </div>
+              <div class="sim-item">
+                <div class="sim-item-header">
+                  <span>Add Daily Physical Activity</span>
+                  <span class="sim-val" id="sim-exercise-val">+0 mins</span>
+                </div>
+                <input type="range" id="sim-exercise-range" min="0" max="60" step="15" value="0" />
+              </div>
+            </div>
+            <div class="sim-summary">
+              <span>Projected Potential Score:</span>
+              <span class="sim-target-score" id="sim-target-score">--</span>
+            </div>
+          </div>
+
+          <!-- HISTORY TIMELINE -->
+          <div class="history-card" id="history-card" hidden>
+            <div class="history-header">
+              <span class="history-title">🕒 Saved Trend History</span>
+              <button type="button" class="history-clear-btn" id="history-clear-btn">Clear</button>
+            </div>
+            <div class="history-timeline" id="history-timeline"></div>
+          </div>
+
+          <!-- CLINICAL SUPPORT & HOTLINES -->
+          <div class="clinical-support-card">
+            <div class="clinical-support-header">
+              <span class="support-title">Clinical Support &amp; Hotline Resources</span>
+            </div>
+            <p class="support-copy">
+              This score models statistical wellness correlations and is not a medical diagnosis. If you or someone you know is feeling overwhelmed, confidential support is available:
+            </p>
+            <div class="hotline-pills">
+              <span class="hotline-pill"><strong>US/CA:</strong> Call/Text 988</span>
+              <span class="hotline-pill"><strong>India:</strong> Tele-MANAS (14416)</span>
+              <span class="hotline-pill"><strong>UK:</strong> 111</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- STATE: ERROR -->
+    <div class="state state-error" id="state-error" hidden>
+      <div class="error-card">
         <div class="error-icon" aria-hidden="true">!</div>
+        <p class="error-label" id="error-label">Something went wrong</p>
         <p class="error-copy" id="error-copy"></p>
         <button type="button" class="reset-btn" id="error-retry-btn">Try again</button>
       </div>
-
     </div>
-  </aside>
+
+  </section>
 
 </main>
 
 <footer class="site-footer">
+  <p class="footer-credit">Developed with care by <strong>Arman Khan</strong></p>
   <p>Built for informational purposes only — this is not a clinical assessment. If you're struggling, please talk to someone you trust.</p>
 </footer>
 
